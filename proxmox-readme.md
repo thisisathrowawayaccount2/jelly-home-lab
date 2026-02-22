@@ -4,6 +4,12 @@
 
 The current configuration of unattended upgrades leverages an override to set the time and and frequency of upgrades. 
 
+Both servers have the **unattended-upgrades** & **apt-listchanges** pacakges installed
+
+```bash
+sudo apt install unattended-upgrades apt-listchanges -y 
+```
+
 The overrides are configured like so:
 
 ```bash
