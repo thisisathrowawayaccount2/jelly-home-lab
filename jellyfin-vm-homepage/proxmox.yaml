@@ -1,0 +1,5 @@
+---
+ pve: 
+   url: {{HOMEPAGE_VAR_PROXMOX_URL}} 
+   token: homepage-api@pam!homepage
+   secret: {{HOMEPAGE_VAR_PROXMOX_API_USER_HOMEPAGE_SECRET}}

@@ -1,0 +1,120 @@
+---
+# For configuration options and examples, please see:
+# https://gethomepage.dev/configs/services/
+
+- Homelab Apps:
+    - JellyBoiJr:
+        icon: jellyfin.png
+        href: {{HOMEPAGE_VAR_JELLYBOIJR_URL}}
+        description: jellyboijr
+        widget:
+          type: jellyfin
+          url: {{HOMEPAGE_VAR_JELLYBOIJR_URL}}
+          key: {{HOMEPAGE_VAR_JELLYBOIJR_API_KEY}}
+          version: 2
+          movies: true
+          series: true
+          songs: false
+          enableNowPlaying: false
+          enableBlocks: true
+          enableUser: true
+    - JellySeer:
+        icon: jellyseerr.png
+        href: {{HOMEPAGE_VAR_JELLYSEERR_URL}}
+        description: jellyseer
+        widget:
+          type: seerr
+          url: {{HOMEPAGE_VAR_JELLYSEERR_URL}}
+          key: {{HOMEPAGE_VAR_JELLYSEERR_API_KEY}} 
+- MediaManagement: 
+    - qBittorrent:
+        icon: qbittorrent.png  
+        href: {{HOMEPAGE_VAR_QBITTORRENT_URL}}
+        description: qBittorrent
+        widget:
+          type: qbittorrent
+          url: {{HOMEPAGE_VAR_QBITTORRENT_URL}}
+          username: {{HOMEPAGE_VAR_QBITTORRENT_USER}}
+          password: {{HOMEPAGE_VAR_QBITTORRENT_PASS}}
+          enableLeechProgress: true
+          enableLeechSize: true
+          enableDownload: true
+    - radarr:
+        icon: radarr.png 
+        href: {{HOMEPAGE_VAR_RADARR_URL}}
+        description: movie management
+        widget:
+          type: radarr
+          url: {{HOMEPAGE_VAR_RADARR_URL}}
+          key: {{HOMEPAGE_VAR_RADARR_API_KEY}}
+          enableQueue: true
+    - sonarr:
+        icon: sonarr.png
+        href: {{HOMEPAGE_VAR_SONARR_URL}}
+        description: tv series management
+        widget:
+          type: sonarr
+          url: {{HOMEPAGE_VAR_SONARR_URL}}
+          key: {{HOMEPAGE_VAR_SONARR_API_KEY}}
+          wanted: true
+          queued: true
+          series: true
+    - prowlarr:
+        icon: prowlarr.png
+        href: {{HOMEPAGE_VAR_PROWLARR_URL}}
+        description: indexing 
+        widget:
+          type: prowlarr
+          url: {{HOMEPAGE_VAR_PROWLARR_URL}}
+          key: {{HOMEPAGE_VAR_PROWLARR_API_KEY}}
+          numberOfFailQueries: true
+          numberOfFailGrabs: true
+
+- Infra:
+  - proxmox test:
+     icon: proxmox.png
+     href: {{HOMEPAGE_VAR_PROXMOX_URL}} 
+     description: proxmox node
+     widget:
+       type: proxmox
+       url: {{HOMEPAGE_VAR_PROXMOX_URL}}
+       username: {{HOMEPAGE_VAR_PROXMOX_API_USER_HOMEPAGE}}
+       password: {{HOMEPAGE_VAR_PROXMOX_API_USER_HOMEPAGE_SECRET}}
+  - Dockge:
+     icon: dockge.png
+     href: {{HOMEPAGE_VAR_DOCKGE_URL}}
+     description: dockge
+  - Nginx:
+     icon: npm.png 
+     href: {{HOMEPAGE_VAR_NPM_URL}} 
+     description: Nginx-Proxy-Manager
+     widget:
+       type: npm
+       url: {{HOMEPAGE_VAR_NPM_URL}}
+       username: {{HOMEPAGE_VAR_NPM_USERNAME}}
+       password: {{HOMEPAGE_VAR_NPM_PASS}}
+       enabled: true
+       disabled: true
+       total: true
+
+
+       #  - calendar:
+       # type: calendar
+       #firstDayInWeek: sunday
+       #view: monthly
+       #maxEvents: 10
+       #showTime: true
+       #timezone: America/Chicago
+       #     integrations:
+       #      - type: sonarr
+       #  service_group: MediaManagement
+       #  service_name: sonarr
+       #  baseURL: {{HOMEPAGE_VAR_SONARR_URL}}
+       #  params:
+       #    unmonitored: true
+       # - type: radarr
+       #  service_group: MediaManagement
+       #  service_name: radarr
+       #  baseURL: {{HOMEPAGE_VAR_RADARR_URL}}
+       # params:
+       #   unmonitored: true
