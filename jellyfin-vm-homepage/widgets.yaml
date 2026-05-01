@@ -18,24 +18,3 @@
      timeStyle: short
      hourCycle: h23
      dateStyle: short
-
-      #- calendar:
-      #    type: calendar
-      #    firstDayInWeek: sunday
-      #    view: monthly
-      #    maxEvents: 10
-      #    showTime: true
-      #    timezone: America/Chicago
-      #    integrations:
-      #      - type: sonarr
-      #        service_group: MediaManagement
-      #        service_name: sonarr
-      #        baseURL: {{HOMEPAGE_VAR_SONARR_URL}}
-      #        params:
-      #          unmonitored: true
-      #      - type: radarr
-      #        service_group: MediaManagement
-      #        service_name: radarr
-      #        baseURL: {{HOMEPAGE_VAR_RADARR_URL}}
-      #        params:
-      #          unmonitored: true

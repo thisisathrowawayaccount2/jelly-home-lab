@@ -3,8 +3,4 @@
 # https://gethomepage.dev/configs/settings/
 title: HomeLab
 
-theme: dark
-
-color: slate
-
 customCSS: /app/config/custom.css
