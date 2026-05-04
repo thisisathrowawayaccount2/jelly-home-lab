@@ -4,3 +4,18 @@
 title: HomeLab
 
 customCSS: /app/config/custom.css
+
+fullWidth: true
+useEqualHeights: true
+headerStyle: clean
+
+layout:
+  Homelab Apps:
+    style: row
+    columns: 4
+  MediaManagement:
+    style: row
+    columns: 4
+  Infra:
+    style: row
+    columns: 4

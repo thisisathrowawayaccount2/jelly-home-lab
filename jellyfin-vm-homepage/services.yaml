@@ -36,9 +36,9 @@
           url: {{HOMEPAGE_VAR_QBITTORRENT_URL}}
           username: {{HOMEPAGE_VAR_QBITTORRENT_USER}}
           password: {{HOMEPAGE_VAR_QBITTORRENT_PASS}}
-          enableLeechProgress: true
-          enableLeechSize: true
-          enableDownload: true
+          # enableLeechProgress: true
+          # enableLeechSize: true
+          # enableDownload: true
     - radarr:
         icon: radarr.png 
         href: {{HOMEPAGE_VAR_RADARR_URL}}
@@ -47,7 +47,7 @@
           type: radarr
           url: {{HOMEPAGE_VAR_RADARR_URL}}
           key: {{HOMEPAGE_VAR_RADARR_API_KEY}}
-          enableQueue: true
+          enableQueue: false
     - sonarr:
         icon: sonarr.png
         href: {{HOMEPAGE_VAR_SONARR_URL}}
