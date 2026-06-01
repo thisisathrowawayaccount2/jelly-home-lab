@@ -1,0 +1,93 @@
+import urllib.request
+import json
+from core.clients.kroger_client import KrogerClient 
+from core.clients.kroger_transformer import transform_product
+from core.clients.kroger_price_extractor import (
+        extract_price,
+        extract_savings
+)
+
+
+DEFAULT_STORE_ID = "03500534"
+kroger = KrogerClient()
+client = KrogerClient()
+
+JOB_HANDLERS = {}
+
+def job_handler(job_type):
+    def wrapper(func):
+        JOB_HANDLERS[job_type] = func
+        return func
+    return wrapper
+
+@job_handler("fetch_url")
+def handle_fetch_url(job):
+    url = job.get("url")
+
+    if not url:
+        raise Exception("Missing url")
+    
+    with urllib.request.urlopen(url, timeout=10) as response:
+         data = response.read()
+         content_type = response.headers.get("Content-Type", "")
+    try:
+        parsed = json.loads(data)
+    except Exception:
+        parsed = data.decode("utf-8")
+
+    return {
+        "url": url, 
+        "content_type": content_type,
+        "data": parsed
+    }
+
+
+@job_handler("fetch_coupons")
+def handle_fetch_coupons(job):
+    store = job.get("store")
+
+    auth = kroger.authenticate()
+
+#    data = kroger.fetch_coupons(store)
+
+    coupons = kroger.fetch_coupons(store)
+
+    return {
+        "store": store,
+        "auth_used": bool(auth),
+        "coupon_count": len(coupons) if coupons else 0,
+        "coupons": coupons
+    }
+
+@job_handler("search_products")
+def handle_search_products(job):
+    payload = job.get("payload", {})
+
+    query = payload.get("query")
+    store = DEFAULT_STORE_ID
+
+    if not query:
+        raise Exception("Missing query")
+
+    raw_products = client.fetch_products(query, store)
+ 
+    if not isinstance(raw_products, list):
+        raise Exception("Invalid Kroger response shape")
+
+    normalized_products = [
+        transform_product(p)
+        for p in raw_products
+        if p
+    ]
+
+    #enrichment layer
+    for p in normalized_products:
+        p["price"] = extract_price(p)
+        p["savings"] = extract_savings(p)
+
+    return {
+        "query": query,
+        "store": store,
+        "count": len(normalized_products),
+        "products": normalized_products
+    }
