@@ -7,12 +7,12 @@ from sqlalchemy import (
         DateTime
 )
 
-from sqlalchemy.orm import declaritive_base
+from sqlalchemy.orm import declarative_base
 from datetime import datetime
 
-Base = declaritive_base()
+Base = declarative_base()
 
-Class Product(Base):
+class Product(Base):
     __tablename__ = "products"
 
     id = Column(Integer, primary_key=True)
@@ -39,7 +39,7 @@ Class Product(Base):
     )
 
 
-Class Promotion(Base):
+class Promotion(Base):
     __tablename__ = "promotions"
 
     id = Column(Integer, primary_key=True)
@@ -58,7 +58,7 @@ Class Promotion(Base):
 
 
 
-Class PriceHistory(Base):
+class PriceHistory(Base):
     __tablename__ = "price_history"
 
     id = Column(Integer, primary_key=True)

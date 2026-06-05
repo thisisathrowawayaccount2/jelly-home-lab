@@ -11,3 +11,7 @@ SessionLocal = sessionmaker(
         autoflush=False,
         bind=engine
 )
+
+def test_connection():
+    with engine.connect() as conn:
+        conn.execute(text("SELECT 1"))
