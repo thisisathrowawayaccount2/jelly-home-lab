@@ -4,7 +4,7 @@ ENV PYTHONPATH=/app
 
 WORKDIR /app
 
-ENV PYTHONBUFFERED=1
+ENV PYTHONUNBUFFERED=1
 
 COPY core/requirements.txt .
 

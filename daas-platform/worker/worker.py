@@ -5,8 +5,35 @@ from core.job_store import JobStore
 import urllib.request
 from core.handlers.handlers import JOB_HANDLERS
 from core.clients.kroger_client import KrogerClient
+from apscheduler.schedulers.background import BackgroundScheduler
+from core.jobs.product_import_job import run_import
+
+def scheduled_import():
+    print("Running scheduled import...", flush=True)
+
+    try:
+        run_import()
+        print("Import complete", flush=True)
+
+    except Exception as e:
+        print(f"Import failed: {e}", flush=True)
+
+scheduler = BackgroundScheduler()
+
+scheduler.add_job(
+    scheduled_import,
+    "interval",
+    minutes=30,
+    id="product_import"
+)
+
+scheduler.start()
+
+print("Scheduler started", flush=True)
 
 print("Worker started!", flush=True)
+
+print("Creating Redis connection...", flush=True)
 
 r = redis.Redis(
         host="coupons-redis", 
@@ -148,7 +175,6 @@ while True:
                 }
 
                 process_job(job)
-                print("RAW PRICE BLOCK:", products[0].get("price"))
                 
                 #ACK only after success
                 r.xack(STREAM_KEY, GROUP, message_id)
