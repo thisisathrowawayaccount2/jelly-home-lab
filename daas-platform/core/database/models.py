@@ -19,7 +19,11 @@ class Product(Base):
 
     retailer = Column(String)
 
-    upc = Column(String)
+    upc = Column(
+            String,
+            unique=True,
+            index=True
+    )
     
     name = Column(String)
 
