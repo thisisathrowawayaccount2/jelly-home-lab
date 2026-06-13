@@ -78,4 +78,25 @@ class PriceHistory(Base):
             default=datetime.utcnow
     )
 
+class Coupon(Base):
+    __tablename__ = "coupons"
 
+    id = Column(Integer, primary_key=True)
+
+    retailer = Column(String)
+
+    coupon_id = Column(String)
+
+    product_upc = Column(String)
+
+    title = Column(String)
+
+    description = Column(String)
+
+    value = Column(Float)
+
+    start_date = Column(DateTime)
+
+    end_date = Column(DateTime)
+
+    active = Column(Boolean, default=True)
