@@ -6,11 +6,11 @@ from core.clients.kroger_price_extractor import (
         extract_price,
         extract_savings
 )
+from core.handlers.deal_handler import handle_deal_analysis
 
 
 DEFAULT_STORE_ID = "03500534"
 kroger = KrogerClient()
-client = KrogerClient()
 
 JOB_HANDLERS = {}
 
@@ -50,7 +50,9 @@ def handle_fetch_coupons(job):
 
 #    data = kroger.fetch_coupons(store)
 
-    coupons = kroger.fetch_coupons(store)
+    coupons_response = kroger.fetch_coupons(store)
+
+    coupons_list = coupons.get("coupons", [])
 
     return {
         "store": store,
@@ -80,10 +82,7 @@ def handle_search_products(job):
         if p
     ]
 
-    #enrichment layer
-    for p in normalized_products:
-        p["price"] = extract_price(p)
-        p["savings"] = extract_savings(p)
+    #enrichment happens in ProductIngestor or DealEngine, not here
 
     return {
         "query": query,
@@ -91,3 +90,23 @@ def handle_search_products(job):
         "count": len(normalized_products),
         "products": normalized_products
     }
+
+@job_handler("deal_analysis")
+def handle_deal_analysis(job):
+    db = SessionLocal()
+
+    try: 
+        engine = DealEngine()
+        engine.run(db)
+
+        return {
+            "status": "success",
+            "message": "Deal analysis complete"
+        }
+
+    except Exception as e:
+        db.rollback()
+        raise e
+
+    finally:
+        db.close()
