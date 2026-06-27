@@ -22,11 +22,15 @@ SEARCH_TERMS = [
         "soda"
 ]
 
-for terms in SEARCH_TERMS:
+total = 0
+
+for term in SEARCH_TERMS:
     products = client.fetch_products(
         term,
         "03500534"
     )
+
+    total += len(products)
 
     for product in products:
         ingestor.ingest_product(
@@ -34,6 +38,4 @@ for terms in SEARCH_TERMS:
                 "kroger",
                 product
         )
-
-print(f"FOUND {len(products)} Products")
-
+print (f"FOUND {total} PRODUCTS")
