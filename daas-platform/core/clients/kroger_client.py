@@ -27,7 +27,7 @@ class KrogerClient:
 
         headers = {
             "Content-Type": "application/x-www-form-urlencoded",
-            "Authorization": f"Basic {encoded_credentials}"
+            "Authorization": f" Basic {encoded_credentials}"
         }
 
         payload = {
@@ -51,7 +51,7 @@ class KrogerClient:
 
         self.access_token = data["access_token"]
 
-        self.token_expiry = time.time() + data["expires_in"]
+        self.token_expiry = time.time() + int(data["expires_in"]) - 60
 
         return self.access_token
 
@@ -61,84 +61,50 @@ class KrogerClient:
 
         url = f"{self.BASE_URL}{path}"
 
-        headers = {
-            "Authorization": f"Bearer {token}",
-            "Accept": "application/json"
-        }
-
-        response = requests.request(
-                method,
-                url,
-                headers=headers,
-                params=params,
-                timeout=10
-        )
-
-        response.raise_for_status()
-
-        return response
-
-
-    def fetch_products(self, query: str, store:str):
-        token = self.authenticate()
-
-        response = requests.get(
-            f"{self.BASE_URL}/products",
+        return requests.request(
+            method, 
+            url,
             headers={
                 "Authorization": f"Bearer {token}",
                 "Accept": "application/json"
             },
-            params={
-                "filter.term": query,
-                "filter.locationId": store
-            }
-        )
-
-#        response = self._request(
-#                method="GET",
-#                path="/products",
-#                params={
-#                    "filter.term": query,
-#                    "filter.locationId": store
-#                }
-#        )
-        
-        response.raise_for_status()
-
-        data = response.json()
-
-        products = data.get("data", [])
-
-        return products
-
-    def fetch_locations(self, zip_code: str, limit: int = 5):
-        token = self.authenticate
-
-        response = requests.get(
-            f"{self.BASE_URL}/locations",
-            headers={
-                "Authorization": f"Bearer {token}",
-                "Accept": "application/json"
-            },
-            params={
-                "filter.zipCode.near": zip_code,
-                "filter.limit": limit
-            },
+            params=params,
             timeout=10
         )
 
+
+    def fetch_products(self, query: str, store:str):
+
+        response = self._request(
+            method="GET",
+            path="/products",
+            params={
+                "filter.term": query,
+                "filter.location": store
+            }
+        )
+
         response.raise_for_status()
+        return repsonse.json().get("data", [])
 
-        data = response.json
+    def fetch_locations(self, zip_code: str, limit: int = 5):
+        repsonse = self._request(
+            method="GET",
+            path="/locations",
+            params={
+                "filter.zipCode.near": zip_code,
+                "filter.limit": limit
+            }
+        )
 
-        return data.get("data", [])
-
+        response.raise_for_status()
+        return repsonse.json().get("data", [])
 
     def fetch_coupons(self, store: str):
         #simulate external data call
-        time.sleep(1)
+        time.sleep(1) # placeholder until real endpoint logic is built
 
         return {
             "store": store,
-            "coupons": []
+            "coupons": [],
         }
