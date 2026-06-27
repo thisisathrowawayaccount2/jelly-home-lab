@@ -6,6 +6,19 @@ from core.database.models import (
 )
 
 class ProductIngestor:
+    def _resolve_price(self, product_data: dict):
+        items = product_data.get("items", [])
+
+        if not items:
+            return None, None
+
+        price_data = items[0].get("price", {})
+
+        regular = price_data.get("regular")
+        promo = price_data.get("promo") or price_data.get("sale")
+
+        return reguar, promo
+
     def ingest_product(
             self,
             db: Session,
@@ -20,26 +33,14 @@ class ProductIngestor:
             .first()
         )
 
-        image_url = None
+        regular_price, sale_price = self._resolve_price(product_data)
 
-        regular_price = None
+        image_url = Non
 
-        sale_price = None 
-
-        items = product_data.get("items", [])
-
-        if items:
-            price_data = items[0].get("price", {})
-
-            regular_price = price_data.get("regular")
-            sale_price = price_data.get("promo")
-            
         images = product_data.get("images", [])
-
 
         if images:
             sizes = images[0].get("sizes", [])
-            
             if sizes:
                 image_url = sizes[0].get("url")
         
@@ -50,23 +51,18 @@ class ProductIngestor:
                 name=product_data.get("description"),
                 brand=product_data.get("brand"),
                 image_url=image_url,
-                regular_price=regular_price,
+                regualr_price=regular_price,
                 sale_price=sale_price
             )
-            
+
             db.add(product)
-            db.commit()
-            db.refresh(product)
-        
+            db.flush() # important: get ID without commit
+
         else:
-
             product = existing
-
             product.regular_price = regular_price
             product.sale_price = sale_price
 
-            db.commit()
-        
         history = PriceHistory(
             product_id=product.id,
             regular_price=regular_price,
@@ -77,4 +73,3 @@ class ProductIngestor:
         db.commit()
 
         return product
-
