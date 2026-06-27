@@ -100,3 +100,10 @@ class Coupon(Base):
     end_date = Column(DateTime)
 
     active = Column(Boolean, default=True)
+
+
+class EngineState(Base):
+    __tablename__ = "engine_state"
+
+    id = Column(Integer, primary_key=True)
+    last_run = Column(DateTime)
