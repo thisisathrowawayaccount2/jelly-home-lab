@@ -3,6 +3,7 @@ import os
 import requests
 from core.clients.kroger_transformer import transform_product
 import base64
+import json
 
 class KrogerClient:
     BASE_URL = "https://api.kroger.com/v1"
@@ -27,7 +28,7 @@ class KrogerClient:
 
         headers = {
             "Content-Type": "application/x-www-form-urlencoded",
-            "Authorization": f" Basic {encoded_credentials}"
+            "Authorization": f"Basic {encoded_credentials}"
         }
 
         payload = {
@@ -56,7 +57,7 @@ class KrogerClient:
         return self.access_token
 
 
-    def _requests(self, method="GET", path="", params=None):
+    def _request(self, method="GET", path="", params=None):
         token = self.authenticate()
 
         url = f"{self.BASE_URL}{path}"
@@ -83,9 +84,16 @@ class KrogerClient:
                 "filter.location": store
             }
         )
+       
+        response.raise_for_status()
+        data = response.json()
+        # DEBUG 
+        if data.get("data"):
+            print("RAW PRODUCT SAMPLE:")
+            print(json.dumps(data["data"][0], indent=2)[:2000])
 
         response.raise_for_status()
-        return repsonse.json().get("data", [])
+        return response.json().get("data", [])
 
     def fetch_locations(self, zip_code: str, limit: int = 5):
         repsonse = self._request(
@@ -108,3 +116,18 @@ class KrogerClient:
             "store": store,
             "coupons": [],
         }
+
+    def fetch_product_by_id(self, product_id: str, store_id: str = None):
+        params = {}
+        
+        if store_id:
+            params["filter.locationId"] = store_id
+
+        response = self._request(
+            method="GET",
+            path=f"/products/{product_id}",
+            params=params if params else None
+        )
+
+        response.raise_for_status()
+        return response.json()

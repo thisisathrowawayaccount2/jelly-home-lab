@@ -7,10 +7,16 @@ from core.clients.kroger_price_extractor import (
         extract_savings
 )
 from core.handlers.deal_handler import handle_deal_analysis
-
+from core.database.database import SessionLocal
+from core.services.product_ingestor import ProductIngestor
+from core.services.product_normalizer import ProductNormalizer
 
 DEFAULT_STORE_ID = "03500534"
 kroger = KrogerClient()
+
+client = KrogerClient()
+normalizer = ProductNormalizer()
+ingestor = ProductIngestor()
 
 JOB_HANDLERS = {}
 
@@ -63,33 +69,41 @@ def handle_fetch_coupons(job):
 
 @job_handler("search_products")
 def handle_search_products(job):
-    payload = job.get("payload", {})
+    db = SessionLocal()
 
-    query = payload.get("query")
-    store = DEFAULT_STORE_ID
+    try:
+        payload = job.get("payload", {})
+        query = payload.get("query")
+        store = payload.get("store", "03500534")
 
-    if not query:
-        raise Exception("Missing query")
+        if not query:
+            raise Exception("Missing query")
 
-    raw_products = client.fetch_products(query, store)
- 
-    if not isinstance(raw_products, list):
-        raise Exception("Invalid Kroger response shape")
+        raw_products = client.fetch_products(query, store)
 
-    normalized_products = [
-        transform_product(p)
-        for p in raw_products
-        if p
-    ]
+        normalized_products = [
+            normalizer.normalize(p)
+            for p in raw_products
+        ]
 
-    #enrichment happens in ProductIngestor or DealEngine, not here
+        results = []
 
-    return {
-        "query": query,
-        "store": store,
-        "count": len(normalized_products),
-        "products": normalized_products
-    }
+        for product in normalized_products:
+            result = ingestor.ingest_product(
+                db=db,
+                retailer="kroger",
+                product_data=product
+            )
+
+            results.append(result.id)
+
+            return {
+                "query": query,
+                "count": len(results),
+                "product_ids": results
+            }
+    finally:
+        db.close()
 
 @job_handler("deal_analysis")
 def handle_deal_analysis(job):
