@@ -6,67 +6,41 @@ from core.database.models import (
 )
 
 class ProductIngestor:
-    def _resolve_price(self, product_data: dict):
-        items = product_data.get("items", [])
 
-        if not items:
-            return None, None
-
-        price_data = items[0].get("price", {})
-
-        regular = price_data.get("regular")
-        promo = price_data.get("promo") or price_data.get("sale")
-
-        return reguar, promo
-
-    def ingest_product(
-            self,
-            db: Session,
-            retailer: str,
-            product_data: dict,
-    ):
+    def ingest_product(self, db, retailer: str, product_data: dict):
         upc = product_data.get("upc")
 
-        existing = (
+        product = (
             db.query(Product)
             .filter(Product.upc == upc)
             .first()
         )
 
-        regular_price, sale_price = self._resolve_price(product_data)
-
-        image_url = Non
-
-        images = product_data.get("images", [])
-
-        if images:
-            sizes = images[0].get("sizes", [])
-            if sizes:
-                image_url = sizes[0].get("url")
-        
-        if not existing:
+        if not product:
             product = Product(
                 retailer=retailer,
                 upc=upc,
-                name=product_data.get("description"),
+                name=product_data.get("name"),
                 brand=product_data.get("brand"),
-                image_url=image_url,
-                regualr_price=regular_price,
-                sale_price=sale_price
+                image_url=product_data.get("image_url"),
+                regular_price=product_data.get("regular_price"),
+                sale_price=product_data.get("sale_price"),
             )
 
             db.add(product)
-            db.flush() # important: get ID without commit
 
         else:
-            product = existing
-            product.regular_price = regular_price
-            product.sale_price = sale_price
+            product.regular_price = product_data.get("regular_price")
+            product.sale_price = product_data.get("sale_price")
 
+        db.commit()
+        db.refresh(product)
+
+        # ALWAYS write history (even in NULL state)
         history = PriceHistory(
             product_id=product.id,
-            regular_price=regular_price,
-            sale_price=sale_price
+            regular_price=product_data.get("regular_price"),
+            sale_price=product_data.get("sale_price")
         )
 
         db.add(history)
