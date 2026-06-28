@@ -25,17 +25,23 @@ SEARCH_TERMS = [
 total = 0
 
 for term in SEARCH_TERMS:
-    products = client.fetch_products(
-        term,
-        "03500534"
-    )
+    try:
+        products = client.fetch_products(
+            term,
+            "03500534"
+        )   
 
-    total += len(products)
+        total += len(products)
+        
+        print(f"{term}: {len(products)} products")
 
-    for product in products:
-        ingestor.ingest_product(
-                db,
-                "kroger",
-                product
+
+        for product in products:
+            ingestor.ingest_product(
+                    db,
+                    "kroger",
+                    product
         )
-print (f"FOUND {total} PRODUCTS")
+    except Exception as e:
+        print(f"Failed importing {term}: {e}")
+
