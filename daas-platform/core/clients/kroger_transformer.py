@@ -1,4 +1,4 @@
-from core.clients.kroger_price_extractor import (
+from core.services.kroger_price_extractor import (
         extract_price,
         extract_savings
 )
@@ -20,11 +20,12 @@ def extract_image(product: dict) -> str | None:
 
 
 def transform_product(product: dict) -> dict:
-    price = extract_price(product)
-    savings = extract_savings(product)
 
     if not isinstance(product, dict):
         return {}
+
+    price = extract_price(product)
+    savings = extract_savings(product)
 
     # -- ID Handling -- 
     product_id = (
