@@ -1,7 +1,8 @@
 from core.clients.kroger_client import KrogerClient
 from core.database.database import SessionLocal
 from core.services.product_ingestor import ProductIngestor
-from core.clients.kroger_price_extractor import extract_price, extract_savings
+from core.services.kroger_price_extractor import extract_price, extract_savings
+import json
 
 SEARCH_TERM = "milk"
 STORE_ID = "03500534"
@@ -15,9 +16,22 @@ def run_test():
 
     products = client.fetch_products(SEARCH_TERM, STORE_ID)
 
-    if not products:
-        print("No Products Returned")
-        return
+    print(type(products))
+    print(products)
+    
+    print("Products returned:", len(products))
+
+    if products:
+        p = products[0]
+
+        print("\nTOP LEVEL KEYS:")
+        print(p.keys())
+        
+        print("\nITEMS:")
+        print(json.dumps(
+            p.get("items"),
+            indent=2
+        ))
 
     print(f"Got {len(products)} products")
 
