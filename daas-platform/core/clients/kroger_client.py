@@ -4,10 +4,12 @@ import requests
 from core.clients.kroger_transformer import transform_product
 import base64
 import json
+from core.services.kroger_price_extractor import extract_price
 
 class KrogerClient:
-    BASE_URL = "https://api.kroger.com/v1"
 
+    BASE_URL = "https://api.kroger.com/v1"
+    
     def __init__(self):
         self.client_id = os.getenv("KROGER_CLIENT_ID")
         self.client_secret = os.getenv("KROGER_CLIENT_SECRET")
@@ -73,27 +75,31 @@ class KrogerClient:
             timeout=10
         )
 
+    def request(self, method="GET", path="", params=None):
+        return self._request(method=method, path=path, params=params)
 
-    def fetch_products(self, query: str, store:str):
 
+    def fetch_products(self, query, location_id=None):
+        params = {
+            "filter.term": query
+        }
+
+        if location_id:
+            params["filter.locationId"] = location_id
+        
         response = self._request(
-            method="GET",
-            path="/products",
-            params={
-                "filter.term": query,
-                "filter.location": store
-            }
+            "GET",
+            "/products",
+            params=params
         )
-       
-        response.raise_for_status()
-        data = response.json()
-        # DEBUG 
-        if data.get("data"):
-            print("RAW PRODUCT SAMPLE:")
-            print(json.dumps(data["data"][0], indent=2)[:2000])
 
-        response.raise_for_status()
-        return response.json().get("data", [])
+        print(type(response))
+        print(response)
+
+        payload = response.json()
+
+        return payload.get("data", [])
+        
 
     def fetch_locations(self, zip_code: str, limit: int = 5):
         repsonse = self._request(
