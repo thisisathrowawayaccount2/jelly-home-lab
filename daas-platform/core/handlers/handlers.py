@@ -2,7 +2,7 @@ import urllib.request
 import json
 from core.clients.kroger_client import KrogerClient 
 from core.clients.kroger_transformer import transform_product
-from core.clients.kroger_price_extractor import (
+from core.services.kroger_price_extractor import (
         extract_price,
         extract_savings
 )
@@ -58,7 +58,7 @@ def handle_fetch_coupons(job):
 
     coupons_response = kroger.fetch_coupons(store)
 
-    coupons_list = coupons.get("coupons", [])
+    coupons = coupons_response.get("coupons", [])
 
     return {
         "store": store,
@@ -74,12 +74,13 @@ def handle_search_products(job):
     try:
         payload = job.get("payload", {})
         query = payload.get("query")
-        store = payload.get("store", "03500534")
+        
+        location_id = payload.get("locationId", DEFAULT_STORE_ID)
 
         if not query:
             raise Exception("Missing query")
 
-        raw_products = client.fetch_products(query, store)
+        raw_products = client.fetch_products(query, location_id=DEFAULT_STORE_ID)
 
         normalized_products = [
             normalizer.normalize(p)
@@ -97,13 +98,14 @@ def handle_search_products(job):
 
             results.append(result.id)
 
-            return {
-                "query": query,
-                "count": len(results),
-                "product_ids": results
-            }
-    finally:
-        db.close()
+        return {
+            "query": query,
+            "count": len(results),
+            "product_ids": results
+        }
+
+        finally:
+            db.close()
 
 @job_handler("deal_analysis")
 def handle_deal_analysis(job):
