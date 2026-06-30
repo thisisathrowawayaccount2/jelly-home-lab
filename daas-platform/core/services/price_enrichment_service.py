@@ -7,29 +7,34 @@ class PriceEnrichmentService:
     def __init__(self):
         self.client = KrogerClient()
 
-    def enrich_product_price(self, db: Session, product):
+    def enrich_product_price(self, db, product):
         """
         Fetch latest pricing for a product and store in price_history.
         """
+        client = KrogerClient()
+        
 
         try:
-            #data = self.client.fetch_product_by_id(product.upc)
+            # Fetch pricing data (NOT product details)
+            pricing_data = client.fetch_price_by_upc(product.upc)
 
-            price_data = self._extract_price(data)
+            if not pricing_data:
+                return None
+            
+            # Normalize
+            regular = self._extract_regular(pricing_data)
+            sale = self._extract_sale(pricing_data)
 
+            # Write price history ALWAYS
             history = PriceHistory(
                 product_id=product.id,
-                regular_price=price_data["regular"],
-                sale_price=price_data["sale"]
+                regular_price=regular,
+                sale_price=sale
             )
             
-            if not price_data["regular"] and not price_data["sale"]:
-                print("[WARNING] No price returned for UPC:", product.upc)
-                print("RAW RESPONSE KEYS:", data.keys())
-
             db.add(history)
             db.commit()
-
+            
             return history
         
         except Exception as e:

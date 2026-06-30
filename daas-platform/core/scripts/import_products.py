@@ -28,7 +28,7 @@ for term in SEARCH_TERMS:
     try:
         products = client.fetch_products(
             term,
-            "03500534"
+            location_id="03500534"
         )   
 
         total += len(products)

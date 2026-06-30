@@ -8,6 +8,25 @@ from core.clients.kroger_client import KrogerClient
 from apscheduler.schedulers.background import BackgroundScheduler
 from core.jobs.product_import_job import run_import
 
+def run_snapshot():
+    db = SessionLocal()
+    try:
+        job = PriceSnapshotJob(db)
+        job.run()
+    finally:
+        db.close()
+
+scheduler = BackgroundScheduler()
+
+scheduler.add_job(
+    run_snapshot,
+    "interval",
+    minutes=15, # starting aggressive interval for testing
+    id="price_snapshot",
+)
+
+scheduler.start()
+
 def scheduled_import():
     print("Running scheduled import...", flush=True)
 

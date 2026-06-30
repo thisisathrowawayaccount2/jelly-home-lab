@@ -10,6 +10,7 @@ from core.handlers.deal_handler import handle_deal_analysis
 from core.database.database import SessionLocal
 from core.services.product_ingestor import ProductIngestor
 from core.services.product_normalizer import ProductNormalizer
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 DEFAULT_STORE_ID = "03500534"
 kroger = KrogerClient()
@@ -69,43 +70,53 @@ def handle_fetch_coupons(job):
 
 @job_handler("search_products")
 def handle_search_products(job):
-    db = SessionLocal()
+    """
+    Hnadles product search ingestion with safe per-product DB isolation
+    and bounded concurrency.
+    """
+    
+    payload = job.get("payload", {})
+    query = payload.get("query")
 
-    try:
-        payload = job.get("payload", {})
-        query = payload.get("query")
-        
-        location_id = payload.get("locationId", DEFAULT_STORE_ID)
+    if not query:
+        raise Exception("Missing query")
+    
+    raw_products = client.fetch_products(
+        query,
+        location_id=DEFAULT_STORE_ID
+    )
 
-        if not query:
-            raise Exception("Missing query")
+    normalized_products = [
+        normalizer.normalize(p)
+        for p in raw_products
+    ]
 
-        raw_products = client.fetch_products(query, location_id=DEFAULT_STORE_ID)
+    results = []
 
-        normalized_products = [
-            normalizer.normalize(p)
-            for p in raw_products
-        ]
+    def ingest_one(product):
+        db = SessionLocal()
 
-        results = []
-
-        for product in normalized_products:
-            result = ingestor.ingest_product(
+        try:
+            return ingestor.ingest_product(
                 db=db,
                 retailer="kroger",
                 product_data=product
-            )
-
-            results.append(result.id)
-
-        return {
-            "query": query,
-            "count": len(results),
-            "product_ids": results
-        }
-
+            ).id
+        
         finally:
             db.close()
+
+    with ThreadPoolExecutor(max_workers=6) as executor:
+        futures = [executor.submit(ingest_one, p) for p in normalized_products]
+
+        for f in as_completed(futures):
+            results.append(f.result())
+                    
+    return {
+        "query": query,
+        "count": len(results),
+        "product_ids": results
+    }
 
 @job_handler("deal_analysis")
 def handle_deal_analysis(job):
