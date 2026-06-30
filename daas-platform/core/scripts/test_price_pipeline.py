@@ -1,86 +1,125 @@
+import json
 from core.clients.kroger_client import KrogerClient
 from core.database.database import SessionLocal
+from core.database.models import PriceHistory
+from core.services.kroger_price_extractor import (
+    extract_price,
+    extract_savings
+)
 from core.services.product_ingestor import ProductIngestor
-from core.services.kroger_price_extractor import extract_price, extract_savings
-import json
+from core.services.product_normalizer import ProductNormalizer
 
-SEARCH_TERM = "milk"
+SEARCH_TERM = "cheese"
 STORE_ID = "03500534"
 
 def run_test():
     client = KrogerClient()
-    db = SessionLocal()
+    normalizer = ProductNormalizer()
     ingestor = ProductIngestor()
+    db = SessionLocal()
 
-    print("Fetching products...")
+    try:
+        print("\n======= FETCH =======")
 
-    products = client.fetch_products(SEARCH_TERM, STORE_ID)
+        products = client.fetch_products(
+            SEARCH_TERM,
+            location_id=STORE_ID
+        )
 
-    print(type(products))
-    print(products)
-    
-    print("Products returned:", len(products))
+        print(f"Products returned: {len(products)}")
 
-    if products:
-        p = products[0]
-
-        print("\nTOP LEVEL KEYS:")
-        print(p.keys())
+        if not products:
+            print("No products returned")
+            return
         
+        for raw in products[:10]:
+            normalized = normalizer.normalize(raw)
+            product = ingestor.ingest_product(
+                db=db,
+                retailer="kroger",
+                product_data=normalized
+            )
+
+            print(
+                product.upc,
+                product.name,
+                product.regular_price,
+                product.sale_price
+            )
+
+        print("\n======= RAW PRODUCT =======")
+        print("UPC:", raw.get("upc"))
+        print("Description:", raw.get("description"))
+
         print("\nITEMS:")
         print(json.dumps(
-            p.get("items"),
+            raw.get("items"),
             indent=2
         ))
 
-    print(f"Got {len(products)} products")
+        print("\n======= PRICE EXTRACTION =======")
 
-    sample = products[0]
+        price = extract_price(raw)
+        savings = extract_savings(raw)
 
-    print("\n SAMPLE RAW PRODUCT KEYS:")
-    print(sample.keys())
+        print("Price:", price)
+        print("Savings:", savings)
 
-    price = extract_price(sample)
-    savings = extract_savings(sample)
+        print("\n======= NORMALIZATION =======")
 
-    print("\n EXTRACTED PRICE:")
-    print(price)
+        normalized = normalizer.normalize(raw)
 
-    print("\n EXTRACTED SAVINGS")
-    print(savings)
+        print(json.dumps(
+            normalized,
+            indent=2
+        ))
 
-    print("\n INGESTING SAMPLE PRODUCT...")
+        print("\n======= DATABASE INGEST =======")
 
-    sample["price"] = price
-    sample["savings"] = savings
+        product = ingestor.ingest_product(
+            db=db,
+            retailer="kroger",
+            product_data=normalized
+        )
 
-    product = ingestor.ingest_product(
-        db, 
-        "kroger",
-        sample
-    )
+        print("Product ID:", product.id)
+        print("UPC:", product.upc)
+        print("Name:", product.name)
+        print("Regular:", product.regular_price)
+        print("Sale:", product.sale_price)
 
-    print("\n INGESTED PRODUCT:")
-    print("ID:", product.id)
-    print("UPC:", product.upc)
-    print("Regular:", product.regular_price)
-    print("Sale:", product.sale_price)
+        print("\n======= PRICE HISTORY =======")
 
-    print("\n CHECK PRICE HISTORY...")
+        history = (
+            db.query(PriceHistory)
+            .filter(
+                PriceHistory.product_id == product.id
+            )
+            .order_by(
+                PriceHistory.captured_at.desc()
+            )
+            .first()
+        )
 
-    from core.database.models import PriceHistory
-
-    history = (
-        db.query(PriceHistory)
-        .filter(PriceHistory.product_id == product.id)
-        .order_by(PriceHistory.captured_at.desc())
-        .first()
-    )
-
-    print("\n LATEST PRICE HISTORY ROW:")
-    print(history)
+        if history:
+            print(
+                json.dumps(
+                    {
+                        "product_id": history.product_id,
+                        "regular_price": history.regular_price,
+                        "sale_price": history.sale_price,
+                        "captured_at": str(
+                            history.captured_at
+                        ),
+                    },
+                    indent=2
+                )
+            )
+        else:
+            print("No price history found.")
+        
+    finally:
+        db.close()
 
 if __name__ == "__main__":
     run_test()
-
-    
