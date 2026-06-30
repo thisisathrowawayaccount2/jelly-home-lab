@@ -1,10 +1,8 @@
 import time
 import os 
 import requests
-from core.clients.kroger_transformer import transform_product
 import base64
 import json
-from core.services.kroger_price_extractor import extract_price
 
 class KrogerClient:
 
@@ -102,17 +100,17 @@ class KrogerClient:
         
 
     def fetch_locations(self, zip_code: str, limit: int = 5):
-        repsonse = self._request(
+        repsonse = _request(
             method="GET",
             path="/locations",
             params={
                 "filter.zipCode.near": zip_code,
-                "filter.limit": limit
+                "filter.limit": limit,
             }
         )
 
-        response.raise_for_status()
-        return repsonse.json().get("data", [])
+        repsonse.raise_for_status()
+        return response.json().get("data", [])
 
     def fetch_coupons(self, store: str):
         #simulate external data call
@@ -123,12 +121,21 @@ class KrogerClient:
             "coupons": [],
         }
 
-    def fetch_product_by_id(self, product_id: str, store_id: str = None):
-        params = {}
+    def fetch_product_by_id(self, product_id: str, store_id: str = None, cache=None):
+        """
+        Fetch product details from Kroger API with optional Redis caching layer.
+        """
+
+        if cache:
+            cached = cache.get(product_id)
+            if cached:
+                return cached
         
+        params = {}
+
         if store_id:
             params["filter.locationId"] = store_id
-
+        
         response = self._request(
             method="GET",
             path=f"/products/{product_id}",
@@ -136,4 +143,11 @@ class KrogerClient:
         )
 
         response.raise_for_status()
-        return response.json()
+        data = response.json()
+
+        if cache:
+            cache.set(product_id, data)
+        
+        return data
+
+

@@ -1,10 +1,10 @@
 def extract_price(product: dict) -> dict:
     """
-    Extract pricing safely from Kroger product structure. 
+    Extract pricing from a Kroger payload. 
     """
     items = product.get("items") or []
 
-    if not isinstance(items, list) or not items:
+    if not isinstance(items, list):
         return {"regular": None, "promo":None, "unit": None}
 
     #prioritize curbside if available
@@ -14,6 +14,10 @@ def extract_price(product: dict) -> dict:
         if not isinstance(item, dict):
             continue
 
+        price = item.get("price")
+        if not price:
+            continue
+
         fulfillment = item.get("fulfillment") or {}
 
         if fulfillment.get("curbside"):
@@ -21,7 +25,17 @@ def extract_price(product: dict) -> dict:
             break
 
     if not preferred:
-        preferred = items[0]
+        print(
+            f"[PRICE MISSING] "
+            f"UPC={product.get('upc')} "
+            f"DESC={product.get('description')}" 
+        )
+        
+        return {
+            "regular": None,
+            "promo": None,
+            "unit": None,
+        }
 
     price_source = preferred.get("price") or {}
     
