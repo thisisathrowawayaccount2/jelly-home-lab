@@ -42,6 +42,8 @@ class Product(Base):
             default=datetime.utcnow
     )
 
+    last_snapshot_at = Column(DateTime, nullable=True)
+
 
 class Promotion(Base):
     __tablename__ = "promotions"
