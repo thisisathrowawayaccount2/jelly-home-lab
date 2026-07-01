@@ -1,18 +1,40 @@
 from core.database.models import Product, PriceHistory, Promotion
-from sqlalchemy import func
+from core.services.price_service import PriceService, PriceTrendService 
+import datetime
 
 class DealEngine:
+    """
+    Evaluates price history and generates promotions based on sustained price drops. 
+    """
+
     def run(self, db):
         products = db.query(Product).all()
-        for p in products:
-            self.run_for_product(db, p.id)
+
+        for product in products:
+            self.run_for_product(db, product.id)
+        
         db.commit()
 
+    def get_existing_promo(self, db, product_id):
+        return (
+            db.query(Promotion)
+            .filter(
+                Promotion.product_id == product_id,
+                Promotion.promotion_type == "price_deal",
+                Promotion.title == "Sustained Price Drop"
+            )
+            .first()
+        )
+    
     def run_for_product(self, db, product_id: int):
-        product_id = (
+        """
+        Run deal detection for a single product.
+        """
+
+        product = (
             db.query(Product)
             .filter(Product.id == product_id)
-            .first() 
+            .first()
         )
 
         if not product:
@@ -22,50 +44,44 @@ class DealEngine:
             db.query(PriceHistory)
             .filter(PriceHistory.product_id == product.id)
             .order_by(PriceHistory.captured_at.desc())
-            .limit(30)
+            .limit(10)
             .all()
         )
 
-        if len(history) < 3:
-            return
-        
-        prices = [
-            (h.sale_price or h.regular_price)
-            for h in history
-            if (h.sale_price or h.regular_price) is not None
-        ]
+        prices = PriceTrendService.extract_prices(history)
 
         if len(prices) < 3:
             return
-
-        latest = prices[0]
-        prev = prices[1]
-
-        if latest >= prev:
-            return
-
-        savings = prev - latest
-
-        exists = (
-            db.query(Promotion)
-            .filter(
-                Promotion.product_id == product.id,
-                Promotion.promotion_type == "price_deal"
-            )
-            .first()
-        )
-
-
-        if exists:
-            exists.value = savings
-            exists.title = "Active Price Drop"
-            return
         
-        promo = Promotion(
-            product_id=product.id,
-            promotion_type="price_deal",
-            title="Active Price Drop",
-            value=savings
-        )
+        latest = prices[0]
+        baseline = prices[-1]
+        drop = baseline - latest
 
-        db.add(promo)
+        promo = self.get_existing_promo(db, product.id)
+
+        # Case 1: No promotion
+        if not promo:
+            if PriceTrendService.is_sustained_drop(prices):
+                promo = Promotion(
+                    product_id=product.id,
+                    promotion_type="price_deal",
+                    title="Sustained Price Drop",
+                    value=drop,
+                    baseline_price=prices[2],
+                    start_date=datetime.utcnow(),
+                    last_seen_at=datetime.utcnow(),
+                    active=True
+                )
+                db.add(promo)
+            return
+
+        # Case 2: Promotion exists
+        if promo.baseline_price and latest >= promo.baseline_price:
+            db.delete(promo)
+            return
+
+        # update value if deeper drop detected
+        promo.value = max(promo.value, drop)
+
+        if not promo:    
+            db.add(promo)

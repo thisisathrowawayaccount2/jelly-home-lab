@@ -62,6 +62,12 @@ class Promotion(Base):
 
     end_date = Column(DateTime)
 
+    last_seen_at = Column(DateTime, nullable=True)
+
+    active = Column(Boolean, default=True)
+
+    baseline_price = Column(Float, nullable=True)
+
 
 
 class PriceHistory(Base):
