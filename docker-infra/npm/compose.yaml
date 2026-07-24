@@ -1,0 +1,17 @@
+version: "3.8"
+services:
+  nginx:
+    image: jc21/nginx-proxy-manager:latest
+    ports:
+      - 80:80
+      - 81:81
+      - 443:443
+    volumes:
+      - /opt/npm/data:/data
+      - /opt/npm/letsencrypt:/etc/letsencrypt
+    restart: unless-stopped
+    networks:
+      - proxy
+networks:
+  proxy:
+    external: true
