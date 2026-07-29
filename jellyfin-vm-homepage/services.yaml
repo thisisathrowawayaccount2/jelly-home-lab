@@ -80,10 +80,7 @@
        url: {{HOMEPAGE_VAR_PROXMOX_URL}}
        username: {{HOMEPAGE_VAR_PROXMOX_API_USER_HOMEPAGE}}
        password: {{HOMEPAGE_VAR_PROXMOX_API_USER_HOMEPAGE_SECRET}}
-  - Dockge:
-     icon: dockge.png
-     href: {{HOMEPAGE_VAR_DOCKGE_URL}}
-     description: dockge
+       node: pve
   - Dockhand:
      icon: dockhand.png
      href: {{HOMEPAGE_VAR_DOCKHAND_URL}}
