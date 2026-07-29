@@ -71,7 +71,7 @@
           numberOfFailGrabs: true
 
 - Infra:
-  - proxmox test:
+  - proxmox:
      icon: proxmox.png
      href: {{HOMEPAGE_VAR_PROXMOX_URL}} 
      description: proxmox node
@@ -84,6 +84,15 @@
      icon: dockge.png
      href: {{HOMEPAGE_VAR_DOCKGE_URL}}
      description: dockge
+  - Dockhand:
+     icon: dockhand.png
+     href: {{HOMEPAGE_VAR_DOCKHAND_URL}}
+     description: dockhand
+     widget:
+       type: dockhand
+       url: {{HOMEPAGE_VAR_DOCKHAND_URL}}
+       username: {{HOMEPAGE_VAR_DOCKHAND_USER}}
+       password: {{HOMEPAGE_VAR_DOCKHAND_PASS}}
   - Nginx:
      icon: npm.png 
      href: {{HOMEPAGE_VAR_NPM_URL}} 
