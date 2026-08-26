@@ -17,6 +17,7 @@ services:
       - 8989:8989 # Sonarr
       - 9696:9696 # Prowlarr
       - 8191:8191 # FlareSolverr
+      - 6767:6767 # Bazarr
     volumes:
       - /opt/fleet/gluetun:/gluetun
     environment:
@@ -82,6 +83,19 @@ services:
     container_name: flaresolverr
     environment:
       - LOG_LEVEL=info
+    restart: unless-stopped
     network_mode: service:gluetun
+  bazarr:
+    image: lscr.io/linuxserver/bazarr:latest
+    container_name: bazarr
+    network_mode: service:gluetun
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Etc/UTC
+    volumes:
+      - /opt/fleet/bazarr/data/config:/config
+      - /mnt/media/tv:/tv #optional
+      - /mnt/media/movie:/movie #optional
     restart: unless-stopped
 networks: {}
