@@ -26,6 +26,15 @@
           type: seerr
           url: {{HOMEPAGE_VAR_JELLYSEERR_URL}}
           key: {{HOMEPAGE_VAR_JELLYSEERR_API_KEY}} 
+    - cs2Server:
+        icon:
+        href: {{HOMEPAGE_VAR_CS2_SERVER_URL}}
+        description: cs2-server
+    - cs2RCON:
+        icon: 
+        href: {{HOMEPAGE_VAR_CS2_RCON_URL}}
+        description: web-ui-management
+
 - MediaManagement: 
     - qBittorrent:
         icon: qbittorrent.png  
@@ -69,7 +78,15 @@
           key: {{HOMEPAGE_VAR_PROWLARR_API_KEY}}
           numberOfFailQueries: true
           numberOfFailGrabs: true
-
+    - bazarr:
+        icon: bazarr.png
+        href: {{HOMEPAGE_VAR_BAZARR_URL}}
+        description: subtitles
+        widget:
+          type: bazarr
+          url: {{HOMEPAGE_VAR_BAZARR_URL}}
+          key: {{HOMEPAGE_VAR_BAZARR_API_KEY}}
+          
 - Infra:
   - proxmox:
      icon: proxmox.png
