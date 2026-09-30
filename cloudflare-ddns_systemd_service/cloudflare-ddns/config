@@ -1,0 +1,12 @@
+# Cloudflare zone ID
+ZONE_ID="YOUR_CLOUDFLARE_ZONE_ID"
+
+# DNS records managed by this updater
+RECORDS=(
+    "YOUR_RECORD_1.COM"
+    "YOUR_RECORD2.COM"
+    "YOUR_RECORD3.COM"
+)
+
+# Public IP detection endpoint
+IP_CHECK_URL="https://api.ipify.org"
