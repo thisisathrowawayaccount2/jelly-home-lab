@@ -1,7 +1,0 @@
-__pycache__/
-*.pyc
-.env
-*.bak*
-*.swp
-node_modules/
-daas-platform/core/**/__pycache__/
