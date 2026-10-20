@@ -1,0 +1,14 @@
+[Unit]
+Description=Nightly CS2 dedicated server maintenance
+Requires=docker.service
+After=docker.service
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/cs2-nightly-maintenance.sh
+TimeoutStartSec=5min
+User=root
+Group=root
+UMask=0027

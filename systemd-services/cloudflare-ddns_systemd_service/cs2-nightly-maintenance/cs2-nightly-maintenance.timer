@@ -1,0 +1,10 @@
+[Unit]
+Description=Run CS2 maintenance every night at 04:00
+
+[Timer]
+OnCalendar=*-*-* 04:00:00
+Persistent=true
+Unit=cs2-nightly-maintenance.service
+
+[Install]
+WantedBy=timers.target
