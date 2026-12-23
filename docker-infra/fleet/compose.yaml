@@ -16,8 +16,8 @@ services:
       - 8085:8085 # qbittorrent
       - 8989:8989 # Sonarr
       - 9696:9696 # Prowlarr
-      - 8191:8191 # FlareSolverr
       - 6767:6767 # Bazarr
+      - 8192:8192 # GoandBypassCloudflare
     volumes:
       - /opt/fleet/gluetun:/gluetun
     environment:
@@ -52,6 +52,7 @@ services:
     volumes:
       - /opt/fleet/sonarr/data:/config
       - /mnt/media/tv:/tv
+      - /mnt/media/anime:/anime
       - /mnt/downloads:/downloads
     restart: unless-stopped
   radarr:
@@ -78,13 +79,19 @@ services:
     volumes:
       - /opt/fleet/prowlarr/data:/config
     restart: unless-stopped
-  flaresolverr:
-    image: ghcr.io/flaresolverr/flaresolverr:latest
-    container_name: flaresolverr
+  goandbypasscloudflare:
+    image: ghcr.io/athuld/goandbypasscloudflare:latest
+    container_name: goandbypasscloudflare
     environment:
-      - LOG_LEVEL=info
+      - PORT=8192
+      - CF_BROWSERS=3
+      - CF_CACHE_ENABLED=true
+      - CF_LOG_LEVEL=info
+    shm_size: 2g
     restart: unless-stopped
     network_mode: service:gluetun
+    depends_on:
+      - gluetun
   bazarr:
     image: lscr.io/linuxserver/bazarr:latest
     container_name: bazarr
@@ -97,5 +104,6 @@ services:
       - /opt/fleet/bazarr/data/config:/config
       - /mnt/media/tv:/tv #optional
       - /mnt/media/movie:/movie #optional
+      - /mnt/media/anime:/anime
     restart: unless-stopped
 networks: {}
