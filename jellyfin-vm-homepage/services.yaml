@@ -1,6 +1,27 @@
 ---
 # For configuration options and examples, please see:
 # https://gethomepage.dev/configs/services/
+- Observability:
+    - Prometheus:
+        icon: prometheus.png
+        href: {{HOMEPAGE_VAR_PROM_URL}}
+        description: Prometheus
+        widget:
+          type: prometheus
+          url: {{HOMEPAGE_VAR_PROM_URL}}
+          targets_up: true
+          targets_down: true
+          targets_total: true
+    - Grafana:
+        icon: grafana.png
+        href: {{HOMEPAGE_VAR_GRAFANA_URL}}
+        description: Grafana
+        widget:
+          type: grafana
+          version: 1
+          url: {{HOMEPAGE_VAR_GRAFANA_URL}}
+          username: {{HOMEPAGE_VAR_GRAF_ADMIN}}
+          password: {{HOMEPAGE_VAR_GRAF_ADMIN_PASS}}
 
 - Homelab Apps:
     - JellyBoiJr:
@@ -18,26 +39,64 @@
           enableNowPlaying: false
           enableBlocks: true
           enableUser: true
-    - JellySeer:
-        icon: jellyseerr.png
+    - Seer:
+        icon: seerr.png
         href: {{HOMEPAGE_VAR_JELLYSEERR_URL}}
         description: jellyseer
         widget:
           type: seerr
           url: {{HOMEPAGE_VAR_JELLYSEERR_URL}}
-          key: {{HOMEPAGE_VAR_JELLYSEERR_API_KEY}} 
-    - cs2Server:
-        icon:
-        href: {{HOMEPAGE_VAR_CS2_SERVER_URL}}
-        description: cs2-server
+          key: {{HOMEPAGE_VAR_JELLYSEERR_API_KEY}}
     - cs2RCON:
-        icon: 
+        icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/counter-strike-2.png
         href: {{HOMEPAGE_VAR_CS2_RCON_URL}}
-        description: web-ui-management
+        description: cs2-sever-web-management
 
-- MediaManagement: 
+- MediaManagement:
     - qBittorrent:
-        icon: qbittorrent.png  
+        icon: qbittorrent.png
+        href: {{HOMEPAGE_VAR_QBITTORRENT_URL}}
+        description: qBittorrent
+        widget:
+          type: qbittorrent
+          url: {{HOMEPAGE_VAR_QBITTORRENT_URL}}
+          username: {{HOMEPAGE_VAR_QBITTORRENT_USER}}
+          password: {{HOMEPAGE_VAR_QBITTORRENT_PASS}}
+          # enableLeechProgress: true
+          # enableLeechSize: true
+          # enableDownload: true
+- Homelab Apps:
+    - JellyBoiJr:
+        icon: jellyfin.png
+        href: {{HOMEPAGE_VAR_JELLYBOIJR_URL}}
+        description: jellyboijr
+        widget:
+          type: jellyfin
+          url: {{HOMEPAGE_VAR_JELLYBOIJR_URL}}
+          key: {{HOMEPAGE_VAR_JELLYBOIJR_API_KEY}}
+          version: 2
+          movies: true
+          series: true
+          songs: false
+          enableNowPlaying: false
+          enableBlocks: true
+          enableUser: true
+    - Seer:
+        icon: seerr.png
+        href: {{HOMEPAGE_VAR_JELLYSEERR_URL}}
+        description: jellyseer
+        widget:
+          type: seerr
+          url: {{HOMEPAGE_VAR_JELLYSEERR_URL}}
+          key: {{HOMEPAGE_VAR_JELLYSEERR_API_KEY}}
+    - cs2RCON:
+        icon: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/counter-strike-2.png
+        href: {{HOMEPAGE_VAR_CS2_RCON_URL}}
+        description: cs2-sever-web-management
+
+- MediaManagement:
+    - qBittorrent:
+        icon: qbittorrent.png
         href: {{HOMEPAGE_VAR_QBITTORRENT_URL}}
         description: qBittorrent
         widget:
@@ -49,7 +108,7 @@
           # enableLeechSize: true
           # enableDownload: true
     - radarr:
-        icon: radarr.png 
+        icon: radarr.png
         href: {{HOMEPAGE_VAR_RADARR_URL}}
         description: movie management
         widget:
@@ -71,7 +130,7 @@
     - prowlarr:
         icon: prowlarr.png
         href: {{HOMEPAGE_VAR_PROWLARR_URL}}
-        description: indexing 
+        description: indexing
         widget:
           type: prowlarr
           url: {{HOMEPAGE_VAR_PROWLARR_URL}}
@@ -86,11 +145,11 @@
           type: bazarr
           url: {{HOMEPAGE_VAR_BAZARR_URL}}
           key: {{HOMEPAGE_VAR_BAZARR_API_KEY}}
-          
+
 - Infra:
   - proxmox:
      icon: proxmox.png
-     href: {{HOMEPAGE_VAR_PROXMOX_URL}} 
+     href: {{HOMEPAGE_VAR_PROXMOX_URL}}
      description: proxmox node
      widget:
        type: proxmox
@@ -108,8 +167,8 @@
        username: {{HOMEPAGE_VAR_DOCKHAND_USER}}
        password: {{HOMEPAGE_VAR_DOCKHAND_PASS}}
   - Nginx:
-     icon: npm.png 
-     href: {{HOMEPAGE_VAR_NPM_URL}} 
+     icon: npm.png
+     href: {{HOMEPAGE_VAR_NPM_URL}}
      description: Nginx-Proxy-Manager
      widget:
        type: npm
