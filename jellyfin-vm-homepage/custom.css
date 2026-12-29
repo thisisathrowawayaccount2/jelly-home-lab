@@ -1,74 +1,69 @@
+/* ==========================================
+   HOMELAB DASHBOARD — GRAPHITE & SAGE
+   ========================================== */
+
 :root {
-  --bg-main: #121212;        /* true dark gray */
-  --bg-card: #1e1e1e;        /* neutral card */
-  --bg-hover: #2a2a2a;       /* hover state */
-  --text-primary: #e5e5e5;   /* soft white */
-  --text-secondary: #a3a3a3; /* muted gray */
-  --accent: #3b82f6;         /* optional blue accent (can change) */
-  --border: #2a2a2a;
+  --bg-main: #171B12;
+  --bg-card: #202729;
+  --bg-hover: #2A3435;
+  --text-primary: #E8ECEB;
+  --text-secondary: #A6B2AF;
+  --accent: #7FAE9B;
+  --border: #303B3B;
 }
 
-/* Global background */
-html, body, #__next, main {
-  background-color: #121212 !important; /* true dark gray */
+/* Main application background */
+html,
+body {
+  background-color: var(--bg-main) !important;
 }
 
-/* Ensure containers don't override it */
-div[class*="container"],
-div[class*="layout"],
-div[class*="page"] {
-  background-color: #121212 !important;
+/* Service cards */
+.services-list .service {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  transition: background-color 180ms ease,
+              border-color 180ms ease,
+              transform 180ms ease;
 }
 
-/* Cards / widgets */
-.card,
-.widget,
-.item {
-  background-color: var(--bg-card) !important;
-  border: 1px solid var(--border) !important;
-  border-radius: 12px !important;
-  box-shadow: none !important;
-  transition: all 0.2s ease;
-}
-
-/* Hover effect */
-.card:hover,
-.widget:hover,
-.item:hover {
-  background-color: var(--bg-hover) !important;
+.services-list .service:hover {
+  background-color: var(--bg-hover);
+  border-color: var(--accent);
   transform: translateY(-2px);
 }
 
-/* Titles */
-h1, h2, h3, h4 {
-  color: var(--text-primary) !important;
-  font-weight: 500;
+/* Headings */
+h1,
+h2,
+h3,
+h4 {
+  color: var(--text-primary);
 }
 
-/* Secondary text */
-p, span, .description {
-  color: var(--text-secondary) !important;
-}
-
-/* Links */
-a {
-  color: var(--accent) !important;
-  text-decoration: none;
-}
-
-a:hover {
-  text-decoration: underline;
-}
-
-/* Inputs / search bars */
-input, textarea {
-  background-color: var(--bg-card) !important;
-  border: 1px solid var(--border) !important;
-  color: var(--text-primary) !important;
+/* Search and other input fields */
+input,
+textarea {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
   border-radius: 8px;
 }
 
-/* Scrollbar (optional but nice) */
+input:focus,
+textarea:focus {
+  border-color: var(--accent);
+  outline: none;
+}
+
+/* Subtle link hover */
+a:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+}
+
+/* Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
 }
@@ -76,4 +71,31 @@ input, textarea {
 ::-webkit-scrollbar-thumb {
   background: var(--bg-hover);
   border-radius: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-main);
+}
+
+/* ==========================================
+   SERVICE CARD REFINEMENTS
+   ========================================== */
+
+/* Improve service description readability */
+.service-description {
+  color: #B8C3C0 !important;
+  font-size: 0.78rem !important;
+  font-weight: 400 !important;
+}
+
+/* Make Docker status indicators easier to see */
+.service-tags {
+  font-size: 0.7rem;
+}
+
+.service-tags > * {
+  padding: 0.15rem 0.35rem;
+  border-radius: 4px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
 }
