@@ -1,21 +1,35 @@
 ---
-# For configuration options and examples, please see:
+# Homepage application settings
 # https://gethomepage.dev/configs/settings/
+
 title: HomeLab
+
+theme: dark
+color: neutral
 
 customCSS: /app/config/custom.css
 
 fullWidth: true
 useEqualHeights: true
+
 headerStyle: clean
+cardStyle: hairline
+blockStyle: refined
+iconStyle: theme
 
 layout:
+  Observability:
+    style: row
+    columns: 2
+
   Homelab Apps:
     style: row
-    columns: 4
+    columns: 3
+
   MediaManagement:
     style: row
-    columns: 4
+    columns: 3
+
   Infra:
     style: row
-    columns: 4
+    columns: 3
