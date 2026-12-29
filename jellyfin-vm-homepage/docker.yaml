@@ -1,10 +1,6 @@
 ---
-# For configuration options and examples, please see:
+# Homepage Docker integration
 # https://gethomepage.dev/configs/docker/
 
-# my-docker:
-#   host: 127.0.0.1
-#   port: 2375
-
-# my-docker:
-#   socket: /var/run/docker.sock
+jelly-server:
+  socket: /var/run/docker.sock
