@@ -1,0 +1,20 @@
+services:
+  glances:
+    image: nicolargo/glances:latest-full
+    container_name: glances
+    restart: unless-stopped
+    pid: host
+    network_mode: host
+
+    environment:
+      GLANCES_OPT: "-w -C /etc/glances/glances.conf"
+      GLANCES_USERNAME: $GLANCES_USERNAME
+      GLANCES_PASSWORD_HASH: $GLANCES_PASSWORD_HASH
+      GLANCES_BIND_ADDRESS: $GLANCES_BIND_ADDRESS
+      GLANCES_WEBUI_ALLOWED_HOSTS: "localhost,127.0.0.1"
+
+    volumes:
+      - /:/rootfs:ro
+      - /etc/os-release:/etc/os-release:ro
+      - /mnt/media:/mnt/media:ro
+      - ./glances.conf:/etc/glances/glances.conf:ro
