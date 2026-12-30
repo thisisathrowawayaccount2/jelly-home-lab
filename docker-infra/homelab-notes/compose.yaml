@@ -1,0 +1,11 @@
+services:
+  homelab-notes:
+    build: .
+    container_name: homelab-notes
+    restart: unless-stopped
+    ports:
+      - "<your-private-ip>:8080:8080"
+    environment:
+      DATA_DIR: /app/data
+    volumes:
+      - ./data:/app/data
