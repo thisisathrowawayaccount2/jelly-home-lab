@@ -1,0 +1,274 @@
+:root {
+    --bg-main: #15191A;
+    --bg-card: #202729;
+    --bg-hover: #2A3435;
+    --text-primary: #E8ECEB;
+    --text-secondary: #A6B2AF;
+    --accent: #7FAE9B;
+    --border: #303B3B;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    color: var(--text-primary);
+    font-family: inherit;
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    width: 100%;
+}
+
+.panel {
+    min-width: 0;
+    padding: 16px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition: background-color 180ms ease,
+                border-color 180ms ease;
+}
+
+.panel:hover {
+    background: var(--bg-hover);
+    border-color: var(--accent);
+}
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.panel-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.panel-title h2 {
+    margin: 0;
+    color: var(--text-primary);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.panel-icon {
+    color: var(--accent);
+    font-size: 1.1rem;
+}
+
+.status,
+.task-count {
+    color: var(--text-secondary);
+    font-size: 0.7rem;
+}
+
+.status.saved {
+    color: var(--accent);
+}
+
+.status.error {
+    color: #E58B8B;
+}
+
+#notes {
+    display: block;
+    width: 100%;
+    min-height: 180px;
+    padding: 12px;
+    resize: vertical;
+    background: var(--bg-main);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    outline: none;
+}
+
+#notes:focus,
+#task-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(127, 174, 155, 0.12);
+}
+
+#notes::placeholder,
+#task-input::placeholder {
+    color: var(--text-secondary);
+    opacity: 0.7;
+}
+
+#task-form {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+#task-input {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+    background: var(--bg-main);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 0.8rem;
+    outline: none;
+}
+
+.add-button {
+    width: 38px;
+    min-width: 38px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: rgba(127, 174, 155, 0.15);
+    color: var(--accent);
+    font-size: 1.3rem;
+    cursor: pointer;
+    transition: background-color 180ms ease,
+                color 180ms ease;
+}
+
+.add-button:hover {
+    background: var(--accent);
+    color: var(--bg-main);
+}
+
+#task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.task-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 9px 10px;
+    background: var(--bg-main);
+    border: 1px solid transparent;
+    border-radius: 7px;
+}
+
+.task-item:hover {
+    border-color: var(--border);
+}
+
+.task-checkbox {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    margin: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+.task-title {
+    flex: 1;
+    min-width: 0;
+    color: var(--text-primary);
+    font-size: 0.8rem;
+    overflow-wrap: anywhere;
+}
+
+.task-item.completed .task-title {
+    color: var(--text-secondary);
+    text-decoration: line-through;
+}
+
+.delete-button {
+    padding: 3px 6px;
+    border: 0;
+    background: transparent;
+    color: var(--text-secondary);
+    font-size: 1rem;
+    opacity: 0;
+    cursor: pointer;
+    transition: color 180ms ease,
+                opacity 180ms ease;
+}
+
+.task-item:hover .delete-button,
+.delete-button:focus {
+    opacity: 1;
+}
+
+.delete-button:hover {
+    color: #E58B8B;
+}
+
+.empty-state {
+    padding: 18px 8px;
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    text-align: center;
+}
+
+.error-message {
+    display: none;
+    margin-top: 10px;
+    padding: 10px;
+    border: 1px solid #8B4545;
+    border-radius: 8px;
+    background: rgba(139, 69, 69, 0.15);
+    color: #E58B8B;
+    font-size: 0.8rem;
+}
+
+.error-message.visible {
+    display: block;
+}
+
+@media (max-width: 600px) {
+    .dashboard {
+        grid-template-columns: 1fr;
+    }
+
+    .panel {
+        padding: 12px;
+    }
+
+    .delete-button {
+        opacity: 1;
+    }
+}
+
+/* ==========================================
+   HOMEPAGE TYPOGRAPHY — MANROPE
+   ========================================== */
+
+@font-face {
+    font-family: "Manrope";
+    src: url("/static/Manrope.woff2") format("woff2");
+    font-weight: 200 800;
+    font-style: normal;
+    font-display: swap;
+}
+
+body {
+    font-family: "Manrope", sans-serif;
+}
+
+/* Ensure panel headings use the Homepage font */
+.panel-title h2 {
+    font-family: "Manrope", sans-serif;
+}
